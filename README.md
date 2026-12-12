@@ -6,8 +6,6 @@ The package handles content, directories, revisions, releases, snapshots, and qu
 
 ## Install
 
-The module requires Go 1.26 or later.
-
 ```bash
 go get github.com/git-pkgs/swhid-go@main
 go install github.com/git-pkgs/swhid-go/cmd/swhid@main
