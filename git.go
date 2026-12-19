@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/git-pkgs/swhid-go/objects"
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
 )
 
 // FromRevision computes the SWHID for a Git revision (commit).
@@ -15,6 +15,7 @@ func FromRevision(repoPath, ref string) (*Identifier, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to open repository: %w", err)
 	}
+	defer closeRepository(repo)
 
 	if ref == "" {
 		ref = "HEAD"
@@ -42,6 +43,7 @@ func FromRelease(repoPath, tagName string) (*Identifier, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to open repository: %w", err)
 	}
+	defer closeRepository(repo)
 
 	refName := plumbing.NewTagReferenceName(tagName)
 	ref, err := repo.Reference(refName, true)
@@ -66,6 +68,7 @@ func FromSnapshot(repoPath string) (*Identifier, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to open repository: %w", err)
 	}
+	defer closeRepository(repo)
 
 	var branches []objects.Branch
 	head, err := repo.Reference(plumbing.HEAD, false)
@@ -148,6 +151,11 @@ func resolveRefTarget(repo *git.Repository, hash plumbing.Hash) (objects.BranchT
 	default:
 		return "", "", fmt.Errorf("unsupported Git object type %s", obj.Type())
 	}
+}
+
+// go-git keeps pack files open until the repository is closed.
+func closeRepository(repo *git.Repository) {
+	_ = repo.Close()
 }
 
 func verifyGitObject(object plumbing.EncodedObject) error {

@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"github.com/git-pkgs/swhid-go/objects"
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/filemode"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/filemode"
 )
 
 type indexedEntry struct {
@@ -39,6 +39,9 @@ func FromDirectoryPathWithOptions(dirPath string, gitRepo *git.Repository, permi
 
 	if gitRepo == nil {
 		gitRepo = discoverGitRepo(dirPath)
+		if gitRepo != nil {
+			defer closeRepository(gitRepo)
+		}
 	}
 
 	indexEntries, err := loadIndexEntries(gitRepo)
@@ -99,7 +102,7 @@ func repositoryRoot(repo *git.Repository) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	root, err := filepath.Abs(worktree.Filesystem.Root())
+	root, err := filepath.Abs(worktree.Filesystem().Root())
 	if err != nil {
 		return "", err
 	}
