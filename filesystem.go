@@ -39,6 +39,9 @@ func FromDirectoryPathWithOptions(dirPath string, gitRepo *git.Repository, permi
 
 	if gitRepo == nil {
 		gitRepo = discoverGitRepo(dirPath)
+		if gitRepo != nil {
+			defer closeRepository(gitRepo)
+		}
 	}
 
 	indexEntries, err := loadIndexEntries(gitRepo)
